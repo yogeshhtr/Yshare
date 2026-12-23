@@ -1,0 +1,4 @@
+# Compile YShare ahead of time: smooth from the first start.
+HSPLcom/yogi/yshare/**->**(**)**
+Lcom/yogi/yshare/**;
+HSPLkotlin/**->**(**)**

@@ -1,0 +1,50 @@
+name: Build YShare APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.2'
+
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper
+
+      - name: Build APK
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk YShare.apk
+
+      - name: Upload APK (artifact)
+        uses: actions/upload-artifact@v6
+        with:
+          name: YShare-apk
+          path: YShare.apk
+          retention-days: 30
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ github.run_number }}
+          name: YShare v${{ github.run_number }}
+          files: YShare.apk
+          make_latest: true
