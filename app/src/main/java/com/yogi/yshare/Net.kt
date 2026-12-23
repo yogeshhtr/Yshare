@@ -109,6 +109,7 @@ object Net {
         thread(name = "yshare-udp") { udpLoop() }
         thread(name = "yshare-beacon") { beaconLoop() }
         mainHandler.postDelayed({ startNsd() }, 1500)
+        if (Me.p.getBoolean("webOn", false)) Web.start()
     }
 
     @Synchronized fun stop() {
@@ -117,6 +118,9 @@ object Net {
         try { udp?.close() } catch (_: Exception) {}
         stopNsd()
         Bt.stopServer()
+        val webWasOn = Me.p.getBoolean("webOn", false)
+        Web.stop()
+        Me.p.edit().putBoolean("webOn", webWasOn).apply()
     }
 
     fun meJson(t: String): JSONObject = JSONObject().put("t", t).put("v", 1).put("id", Me.id).put("name", Me.name).put("av", Me.av).put("port", port)
@@ -304,7 +308,7 @@ object Net {
     }
 
     /** Moves a finished file into Download/YShare so the gallery and file manager can see it. Returns its uri. */
-    private fun publish(part: File, name: String, rel: String): String {
+    fun publish(part: File, name: String, rel: String): String {
         val sub = if (rel.isNotEmpty()) "YShare/$rel" else "YShare"
         if (Build.VERSION.SDK_INT >= 29) {
             try {
@@ -390,9 +394,10 @@ object Net {
     }
 
     fun sendText(chat: String, text: String) {
-        val m = Msg(newId(), chat, Me.id, true, "text", text = text, state = Msg.SENDING)
+        val m = Msg(newId(), chat, Me.id, true, "text", text = text, state = if (chat == Web.ID) Msg.SENT else Msg.SENDING)
         Db.saveMsg(m)
         changed()
+        if (chat == Web.ID) return   // the laptop's browser picks it up
         textExec.execute { deliverText(m) }
     }
 
@@ -410,8 +415,9 @@ object Net {
 
     fun sendFiles(chat: String, picks: List<Pick>) {
         for (pk in picks) {
-            val m = Msg(newId(), chat, Me.id, true, "file", text = pk.rel, name = pk.name, size = pk.size, uri = pk.uri.toString(), state = Msg.SENDING)
+            val m = Msg(newId(), chat, Me.id, true, "file", text = pk.rel, name = pk.name, size = pk.size, uri = pk.uri.toString(), state = if (chat == Web.ID) Msg.SENT else Msg.SENDING)
             Db.saveMsg(m)
+            if (chat == Web.ID) continue   // the laptop downloads it from the page
             progress[key(m)] = 0L
             fileExec.execute { deliverFile(m) }
         }
@@ -419,7 +425,7 @@ object Net {
     }
 
     fun retry(m: Msg) {
-        if (!m.mine || key(m) in active) return
+        if (!m.mine || key(m) in active || m.chat == Web.ID) return
         cancelled.remove(key(m))
         Db.setState(m, Msg.SENDING)
         changed()

@@ -82,6 +82,7 @@
         <activity android:name=".QrActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".HotspotActivity" android:exported="false" />
         <activity android:name=".ShareAppActivity" android:exported="false" />
+        <activity android:name=".LaptopActivity" android:exported="false" />
 
         <service
             android:name=".NetService"

@@ -151,10 +151,11 @@ class MainActivity : Activity() {
         content.addView(row(tile("📷", "Scan QR", C.BLUE) { scan() }, tile("🔳", "My QR code", C.CARD2) { myQr() }))
         content.addView(row(tile("👥", "New group", C.CARD2) { newGroup() }, tile("📂", "Received files", C.CARD2) { startActivity(Intent(this, FilesActivity::class.java)) }))
         content.addView(row(tile("📶", "No Wi-Fi?\nHotspot", C.CARD2) { startActivity(Intent(this, HotspotActivity::class.java)) }, tile("🔵", "Bluetooth", C.CARD2) { bluetooth() }))
-        content.addView(tile("📲", "Give YShare to another phone", C.CARD2) { startActivity(Intent(this, ShareAppActivity::class.java)) }.lin(t = dp(12)))
+        content.addView(row(tile("💻", if (Web.on) "Laptop\n(on)" else "Use on a\nlaptop", if (Web.on) C.MINE else C.CARD2) { startActivity(Intent(this, LaptopActivity::class.java)) },
+            tile("📲", "Give YShare\nto a phone", C.CARD2) { startActivity(Intent(this, ShareAppActivity::class.java)) }))
 
         val now = System.currentTimeMillis()
-        val nearby = Db.peers.values.filter { !Net.blocked(it.id) && (it.onWifi || now - it.btSeen < 60_000) }.sortedBy { it.name.lowercase() }
+        val nearby = Db.peers.values.filter { it.id != Web.ID && !Net.blocked(it.id) && (it.onWifi || now - it.btSeen < 60_000) }.sortedBy { it.name.lowercase() }
         content.addView(section("NEARBY NOW"))
         if (nearby.isEmpty()) {
             content.addView(label("Nobody yet.\n\nOpen YShare on the other phone too. Both phones must be on the same Wi-Fi, or one phone joins the other's hotspot.\n\nStill not showing? Tap Scan QR and scan the other phone's QR code.", 18f, C.SUB).apply {
@@ -342,7 +343,7 @@ class MainActivity : Activity() {
     }
 
     private fun newGroup() {
-        val people = Db.peers.values.filter { !Net.blocked(it.id) }.sortedBy { it.name.lowercase() }
+        val people = Db.peers.values.filter { it.id != Web.ID && !Net.blocked(it.id) }.sortedBy { it.name.lowercase() }
         if (people.isEmpty()) { toast("First connect with the people you want in the group."); return }
         val box = vbox().apply { setPadding(dp(20), dp(10), dp(20), 0) }
         val e = EditText(this).apply { hint = "Group name, e.g. Family"; setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f) }

@@ -168,6 +168,11 @@ class ChatActivity : Activity() {
             val p = peer ?: return
             avBox.addView(avatar(p.av, p.id, 46))
             titleTv.text = p.name
+            if (p.id == Web.ID) {
+                sub.text = if (Web.on) "💻 Open the link on your computer (YShare › Use on a laptop)" else "💻 Laptop mode is off. Turn it on from the home screen."
+                callBtn.visibility = View.GONE
+                return
+            }
             val bt = System.currentTimeMillis() - p.btSeen < 60_000 || (p.bt.isNotEmpty() && !p.onWifi)
             sub.text = when {
                 p.onWifi -> "🟢 Nearby on Wi-Fi"

@@ -10,6 +10,7 @@ Send files, chat, and call phones near you, with no internet, no server and no a
 - **Voice calls** over the local network: 16 kHz PCM over UDP, using the phone's echo canceller, noise suppressor and auto gain where it has them. There are mute and speaker buttons, and the screen turns off at your ear.
 - **Bluetooth fallback** for phones that are already paired: chat and small files up to 25 MB. No calls over Bluetooth.
 - **No Wi-Fi router?** Use the normal hotspot, or the YShare quick hotspot (Android 8+), which shows a Wi-Fi QR code for the other phone to join.
+- **Use it from a laptop**: turn on laptop mode and open the link it shows (`http://<phone-ip>:47323/?k=<secret>`) in any browser on the same Wi-Fi or hotspot. From there you can chat, send files to the phone (drag and drop) and download files from it. The secret code keeps others on the Wi-Fi out, and nothing goes over the internet.
 - **Give YShare to a phone that doesn't have it**, offline. A small built-in web link with a QR code lets the other phone join your Wi-Fi or hotspot, scan the code with its camera, and download the APK. You can also send the APK over Bluetooth or any other app.
 
 ## Not in v1
